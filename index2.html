@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Navigator - ศูนย์รวมความรู้และการใช้งาน AI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Sarabun & Prompt) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0B0F19',
+                            card: '#161F30',
+                            accent: '#3B82F6',
+                            purple: '#8B5CF6',
+                            emerald: '#10B981',
+                            skruRed: '#E11D48', /* SKRU Red theme color */
+                            skruGold: '#EAB308'  /* SKRU Gold theme color */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #E2E8F0;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B82F6;
+        }
+        
+        /* Shimmer Effect for Loading state */
+        .shimmer {
+            background: linear-gradient(90deg, #161F30 25%, #1F2937 50%, #161F30 75%);
+            background-size: 200% 100%;
+            animation: loading-shimmer 1.5s infinite;
+        }
+        @keyframes loading-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col transition-colors duration-500" id="main-body">
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-[#0B0F19]/90 backdrop-blur-md border-b border-gray-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div id="nav-logo" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 transition-all">
+                        <i class="fa-solid fa-brain text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">AI Navigator</span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="#home" class="px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">หน้าแรก</a>
+                    <a href="#ai-categories" class="px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">ประเภท AI</a>
+                    <a href="#prompt-engineering" class="px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">การเขียน Prompt</a>
+                    <a href="#interactive-tool" class="px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">เครื่องมือช่วยเขียน</a>
+                    <a href="#ethics" class="px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">จริยธรรม AI</a>
+                    <!-- Highlighted Link to Creator Section -->
+                    <a href="#creator-section" class="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-red-600 via-orange-600 to-yellow-500 hover:scale-105 active:scale-95 rounded-xl transition-all shadow-md shadow-red-900/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap"></i> ผู้จัดทำ (SKRU)
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-400 hover:text-white focus:outline-none p-2 rounded-lg hover:bg-gray-800">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-dark border-b border-gray-800 px-4 pt-2 pb-4 space-y-1">
+            <a href="#home" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">หน้าแรก</a>
+            <a href="#ai-categories" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">ประเภท AI</a>
+            <a href="#prompt-engineering" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">การเขียน Prompt</a>
+            <a href="#interactive-tool" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">เครื่องมือช่วยเขียน</a>
+            <a href="#ethics" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">จริยธรรม AI</a>
+            <a href="#creator-section" class="block px-3 py-2 rounded-lg text-base font-medium text-white bg-gradient-to-r from-red-600 to-yellow-600">ผู้จัดทำ (SKRU)</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+
+        <!-- Hero Section -->
+        <section id="home" class="relative py-20 md:py-32 overflow-hidden">
+            <!-- Background lights -->
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center max-w-3xl mx-auto">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm font-medium mb-6 animate-pulse">
+                        <i class="fa-solid fa-sparkles"></i> อัปเดตเทรนด์ AI ล่าสุด 2026
+                    </div>
+                    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+                        ใช้งาน <span class="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent" id="hero-gradient-text">AI อย่างมืออาชีพ</span><br>เพื่อเพิ่มประสิทธิภาพของคุณ
+                    </h1>
+                    <p class="text-lg text-gray-400 mb-10 leading-relaxed">
+                        เข้าถึงแหล่งข้อมูล คำแนะนำ เครื่องมือช่วยคิด และวิธีการประยุกต์ใช้ปัญญาประดิษฐ์ (Generative AI) ทุกรูปแบบที่จะเข้ามาช่วยปฏิวัติวิธีการทำงานและการใช้ชีวิตประจำวันของคุณ
+                    </p>
+                    
+                    <!-- SKRU Dynamic Theme Toggle CTA -->
+                    <div class="mb-10 inline-flex flex-wrap items-center justify-center gap-3 bg-gray-900/60 backdrop-blur-md px-6 py-3.5 rounded-2xl border border-gray-800">
+                        <span class="text-xs text-gray-300 font-medium">สัมผัสเอกลักษณ์ของมหาวิทยาลัยราชภัฏสงขลา:</span>
+                        <button onclick="toggleSKRUTheme()" id="theme-btn" class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition-all flex items-center gap-1.5 shadow-md shadow-red-900/30">
+                            <i class="fa-solid fa-brush"></i> เปิดใช้งานธีม SKRU สีแดง-เหลืองทอง
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="#ai-categories" class="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold text-white transition-all shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2" id="hero-primary-btn">
+                            เริ่มต้นศึกษาประเภท AI <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="#interactive-tool" class="px-8 py-4 rounded-xl bg-gray-800 hover:bg-gray-700 font-semibold text-gray-300 transition-all border border-gray-700 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> ตัวช่วยสร้าง Prompt
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats / Quick Overview Section -->
+        <section class="py-12 bg-gray-900/40 border-y border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-blue-400 mb-2 transition-colors" id="stat-1">10x</div>
+                        <div class="text-sm text-gray-400">ประหยัดเวลาการทำงาน</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-purple-400 mb-2 transition-colors" id="stat-2">6+</div>
+                        <div class="text-sm text-gray-400">หมวดหมู่เทคโนโลยี AI</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mb-2 transition-colors" id="stat-3">100%</div>
+                        <div class="text-sm text-gray-400">พัฒนาโดยผู้จัดทำ SKRU</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-yellow-400 mb-2 transition-colors" id="stat-4">2026</div>
+                        <div class="text-sm text-gray-400">ข้อมูลเทคโนโลยีล่าสุด</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: AI Categories -->
+        <section id="ai-categories" class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">ประเภทของ AI และเครื่องมือที่ควรระบุไว้ในคลัง</h2>
+                    <p class="text-gray-400">รวบรวมสุดยอดระบบ AI ที่ครอบคลุมทุกความต้องการ ทั้งงานเขียน ภาพ โปรแกรมมิ่ง และมัลติมีเดีย</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    
+                    <!-- Card 1: Text AI -->
+                    <div class="bg-brand-card rounded-2xl p-6 border border-gray-800 hover:border-blue-500/50 transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-file-lines text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">Text AI (เขียนบทความ & หาข้อมูล)</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                เน้นการประมวลผลภาษาธรรมชาติ เขียนบทความ สรุปหนังสือตอบคำถาม และวางแผนงานได้อย่างชาญฉลาด
+                            </p>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                                    <span><strong>ChatGPT / Gemini</strong> (ใช้งานทั่วไป)</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                                    <span><strong>Claude</strong> (เขียนเชิงวิเคราะห์และงานเขียน)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="openModal('text-ai')" class="w-full py-2.5 rounded-xl bg-gray-800 text-white hover:bg-blue-600 transition-colors text-sm font-semibold">ดูวิธีใช้งานเพิ่มเติม</button>
+                    </div>
+
+                    <!-- Card 2: Image AI -->
+                    <div class="bg-brand-card rounded-2xl p-6 border border-gray-800 hover:border-purple-500/50 transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-regular fa-image text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">Image AI (สร้างภาพศิลปะ & ออกแบบ)</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                เปลี่ยนข้อความให้ออกมาเป็นรูปภาพที่สวยงาม คมชัด ออกแบบกราฟิก โลโก้ และจำลองงานศิลปะได้เสี้ยววินาที
+                            </p>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                    <span><strong>Midjourney</strong> (ภาพสวยระดับเทพ)</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                                    <span><strong>Stable Diffusion / Imagen</strong> (ปรับแต่งได้สูง)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="openModal('image-ai')" class="w-full py-2.5 rounded-xl bg-gray-800 text-white hover:bg-purple-600 transition-colors text-sm font-semibold">ดูวิธีใช้งานเพิ่มเติม</button>
+                    </div>
+
+                    <!-- Card 3: Code AI -->
+                    <div class="bg-brand-card rounded-2xl p-6 border border-gray-800 hover:border-emerald-500/50 transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-code text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">Code AI (เขียนโปรแกรม & บั๊ก)</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                คอยเป็นผู้ช่วยเขียนโค้ด แปลงภาษาโปรแกรม ตรวจสอบจุดผิดพลาดของบั๊ก และช่วยอธิบายโครงสร้างระบบโค้ดอย่างเข้าใจง่าย
+                            </p>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <span><strong>GitHub Copilot</strong> (เติมโค้ดอัจฉริยะ)</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <span><strong>Cursor / v0</strong> (สร้างแอปและแก้ไขทันที)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="openModal('code-ai')" class="w-full py-2.5 rounded-xl bg-gray-800 text-white hover:bg-emerald-600 transition-colors text-sm font-semibold">ดูวิธีใช้งานเพิ่มเติม</button>
+                    </div>
+
+                    <!-- Card 4: Audio/Video AI -->
+                    <div class="bg-brand-card rounded-2xl p-6 border border-gray-800 hover:border-yellow-500/50 transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-yellow-500/10 text-yellow-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-video text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">Video & Audio AI (ภาพเคลื่อนไหว & เสียง)</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                                แปลงข้อความเป็นวิดีโออนิเมชัน สร้างเสียงสังเคราะห์เสมือนคนจริงพากย์ และแต่งเพลงประกอบได้อย่างมืออาชีพ
+                            </p>
+                            <div class="space-y-2 mb-6">
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                                    <span><strong>Runway / Sora</strong> (สร้างวิดีโอเสมือนจริง)</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-gray-300 bg-gray-800/50 p-2 rounded">
+                                    <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                                    <span><strong>Suno / Udio</strong> (เจนเพลงพร้อมคำร้องในพริบตา)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="openModal('video-ai')" class="w-full py-2.5 rounded-xl bg-gray-800 text-white hover:bg-yellow-600 transition-colors text-sm font-semibold">ดูวิธีใช้งานเพิ่มเติม</button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Prompt Engineering Guide -->
+        <section id="prompt-engineering" class="py-20 bg-gray-900/30 border-t border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 text-sm font-medium mb-6 animate-pulse">
+                            <i class="fa-solid fa-book"></i> เคล็ดลับเด็ด
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-6">ศิลปะของการคุยกับ AI<br>(Prompt Engineering)</h2>
+                        <p class="text-gray-400 mb-6 leading-relaxed">
+                            คุณภาพของผลลัพธ์จาก AI ไม่ได้ขึ้นอยู่กับความฉลาดของตัวโมเดลเพียงอย่างเดียว แต่ขึ้นอยู่กับ **"คำสั่ง (Prompt)"** ที่เรามอบให้ด้วย การใส่รายละเอียดและกำหนดบทบาทที่ชัดเจนจะช่วยรีดศักยภาพของ AI ออกมาได้สูงสุด
+                        </p>
+                        
+                        <!-- Accordion/Process Steps -->
+                        <div class="space-y-4">
+                            <div class="flex gap-4 p-4 rounded-xl bg-brand-card/50 border border-gray-800">
+                                <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 font-bold">1</div>
+                                <div>
+                                    <h4 class="text-white font-semibold mb-1">สวมบทบาท (Role Assignment)</h4>
+                                    <p class="text-sm text-gray-400">บอกว่าคุณอยากให้ AI เป็นใคร เช่น "คุณคือนักเขียนคำโฆษณามืออาชีพ", "คุณคือนักตรวจสอบคุณภาพระบบ"</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-4 rounded-xl bg-brand-card/50 border border-gray-800">
+                                <div class="w-8 h-8 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 font-bold">2</div>
+                                <div>
+                                    <h4 class="text-white font-semibold mb-1">ระบุบริบทและภารกิจที่ชัดเจน (Context & Task)</h4>
+                                    <p class="text-sm text-gray-400">ใส่เป้าหมายให้ชัดเจนว่าต้องการอะไร ตัวอย่างกลุ่มเป้าหมาย และข้อจำกัดที่ควรระวัง</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-4 rounded-xl bg-brand-card/50 border border-gray-800">
+                                <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 font-bold">3</div>
+                                <div>
+                                    <h4 class="text-white font-semibold mb-1">กำหนดรูปแบบผลลัพธ์ (Format Specification)</h4>
+                                    <p class="text-sm text-gray-400">บอกรูปร่างหน้าตาผลลัพธ์ที่ต้องการ เช่น สรุปเป็น "Bullet point", "ทำเป็นตารางเปรียบเทียบ", หรือ "รูปแบบโค้ด JSON"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Example Box -->
+                    <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-gray-800 relative">
+                        <div class="absolute -top-3 left-6 bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                            ตัวอย่างเปรียบเทียบคำสั่ง
+                        </div>
+                        
+                        <!-- Bad Prompt -->
+                        <div class="mb-6">
+                            <div class="flex items-center gap-2 text-red-400 font-semibold mb-2">
+                                <i class="fa-regular fa-circle-xmark"></i> Prompt ทั่วไป (ผลลัพธ์แบบกว้างๆ)
+                            </div>
+                            <div class="bg-gray-950 p-4 rounded-xl text-gray-400 text-sm italic border border-red-500/20">
+                                "ช่วยเขียนโพสต์ขายรองเท้าผ้าใบให้หน่อย"
+                            </div>
+                        </div>
+
+                        <!-- Good Prompt -->
+                        <div>
+                            <div class="flex items-center gap-2 text-emerald-400 font-semibold mb-2">
+                                <i class="fa-regular fa-circle-check"></i> Prompt คุณภาพสูง (ได้ผลลัพธ์เจาะลึกตรงจุด)
+                            </div>
+                            <div class="bg-gray-950 p-4 rounded-xl text-gray-300 text-sm border border-emerald-500/20 space-y-2">
+                                <p class="text-blue-400"><strong>[Role]</strong> คุณคือนักเขียนคอนเทนต์สายกีฬาและแฟชั่นมืออาชีพ</p>
+                                <p class="text-purple-400"><strong>[Task]</strong> ช่วยเขียนโพสต์โปรโมทรองเท้าวิ่งรุ่นใหม่ล่าสุดที่เน้นความเบาสบายและกันกระแทกได้ดีสำหรับนักวิ่งมาราธอน</p>
+                                <p class="text-emerald-400"><strong>[Format]</strong> เขียนความยาวไม่เกิน 150 คำ แบ่งหัวข้อด้วยอิโมจิ พร้อมใส่ Call to Action และ Hashtag ที่เหมาะสมตอนท้าย</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Interactive Prompt Builder Tool -->
+        <section id="interactive-tool" class="py-20">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium mb-4">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> เครื่องมือทดลองใช้งาน
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-2">Interactive Prompt Builder</h2>
+                    <p class="text-gray-400">ลองกรอกข้อมูลด้านล่างเพื่อสร้าง Prompt คุณภาพสูงที่พร้อมนำไปคัดลอกใช้งานใน AI ของคุณได้ทันที!</p>
+                </div>
+
+                <div class="bg-brand-card rounded-2xl p-6 sm:p-8 border border-gray-800 shadow-xl">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- Input 1 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">1. สวมบทบาทให้ AI (Role)</label>
+                            <select id="builder-role" onchange="generatePrompt()" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-gray-300 focus:outline-none focus:border-blue-500 transition-colors">
+                                <option value="นักเขียนคอนเทนต์การตลาดมือฉกาจ">Copywriter / นักเขียนการตลาด</option>
+                                <option value="โปรแกรมเมอร์และสถาปนิกซอฟต์แวร์ผู้เชี่ยวชาญ">Software Engineer / โปรแกรมเมอร์</option>
+                                <option value="คุณครูผู้ใจดีและอธิบายเรื่องยากให้เป็นเรื่องง่าย">Teacher / ครูผู้สอน</option>
+                                <option value="ผู้เชี่ยวชาญด้านการวิเคราะห์ธุรกิจและวางกลยุทธ์">Business Consultant / ที่ปรึกษาธุรกิจ</option>
+                            </select>
+                        </div>
+                        <!-- Input 2 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">2. เป้าหมาย/ภารกิจ (Task)</label>
+                            <input id="builder-task" type="text" oninput="generatePrompt()" placeholder="เช่น วางตารางลดน้ำหนัก 7 วัน หรืออธิบายวิธีเขียน Python" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- Input 3 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">3. รูปแบบผลลัพธ์ (Format)</label>
+                            <select id="builder-format" onchange="generatePrompt()" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-gray-300 focus:outline-none focus:border-blue-500 transition-colors">
+                                <option value="แบ่งเป็นข้อย่อยๆ (Bullet Points) พร้อมใส่อิโมจิเพื่อให้อ่านง่าย">แบ่งเป็นข้อย่อยอ่านง่าย (Bullet Points)</option>
+                                <option value="เขียนอธิบายทีละขั้นตอนอย่างละเอียดในรูปแบบสรุปใจความสำคัญ">สรุปใจความสำคัญทีละขั้นตอน</option>
+                                <option value="สรุปวิเคราะห์เปรียบเทียบในรูปแบบตารางแจกแจงข้อดีข้อเสีย">ตารางเปรียบเทียบข้อดีข้อเสีย</option>
+                                <option value="จัดรูปแบบในสไตล์โค้ดเขียนเข้าใจง่ายและมีการแทรกคอมเมนต์อธิบาย">รูปแบบโค้ดที่มีการอธิบายการทำงาน</option>
+                            </select>
+                        </div>
+                        <!-- Input 4 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">4. ระดับภาษา/โทนเสียง (Tone)</label>
+                            <select id="builder-tone" onchange="generatePrompt()" class="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-gray-300 focus:outline-none focus:border-blue-500 transition-colors">
+                                <option value="เป็นกันเอง สดใส และน่าดึงดูดน่าสนใจ">สนุกสนาน เป็นกันเอง ดึงดูดสายตา</option>
+                                <option value="สุภาพ สุขุม เป็นทางการ และมีความน่าเชื่อถือสูง">ทางการ สุภาพ น่าเชื่อถือ</option>
+                                <option value="กระชับ ตรงประเด็น ไม่เยิ่นเย้อ เน้นเนื้อๆ">กระชับ ตรงประเด็น เน้นเนื้อหา</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Output Preview Box -->
+                    <div class="mt-8">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-300">ผลลัพธ์ของคุณ (พร้อมก๊อปปี้ไปส่งต่อให้ AI ได้ทันที)</span>
+                            <button onclick="copyPromptText()" class="text-xs bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 border border-blue-500/30 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> คัดลอกข้อความ
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <textarea id="prompt-result-area" readonly class="w-full h-44 bg-gray-950 border border-gray-800 rounded-xl p-4 text-sm text-gray-300 font-mono resize-none focus:outline-none focus:border-blue-500" placeholder="กรอกข้อมูลด้านบน ระบบจะเจนข้อความคำสั่งระดับโปรให้แบบออโต้..."></textarea>
+                            <div id="copy-toast" class="absolute inset-0 bg-black/80 rounded-xl flex items-center justify-center text-emerald-400 font-semibold opacity-0 pointer-events-none transition-opacity duration-300">
+                                <i class="fa-solid fa-circle-check mr-2"></i> คัดลอกลง Clipboard เรียบร้อย!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Ethical AI -->
+        <section id="ethics" class="py-20 bg-gray-900/30 border-t border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-3xl font-bold text-white mb-4">การใช้งาน AI อย่างมีจริยธรรมและปลอดภัย</h2>
+                    <p class="text-gray-400">เมื่อ AI กลายเป็นส่วนหนึ่งของชีวิตและงานประจำวัน การตระหนักรู้ถึงข้อผิดพลาดและข้อควรระวังจึงมีความสำคัญเป็นอย่างมาก</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="p-6 rounded-2xl bg-brand-card border border-gray-800">
+                        <div class="w-10 h-10 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center mb-4 text-xl">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2">ปกป้องข้อมูลส่วนบุคคล (Privacy First)</h4>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            หลีกเลี่ยงการป้อนข้อมูลที่อ่อนไหว เช่น ข้อมูลทางการเงิน เลขบัตรประชาชน รหัสผ่าน หรือข้อมูลความลับขององค์กรลงใน AI ทั่วไป เนื่องจากระบบอาจบันทึกเพื่อนำไปเทรนโมเดลต่อได้
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-brand-card border border-gray-800">
+                        <div class="w-10 h-10 rounded-full bg-yellow-500/10 text-yellow-400 flex items-center justify-center mb-4 text-xl">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2">ระวังการบิดเบือนข้อมูล (Hallucination)</h4>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            AI บางตัวอาจ "กุเรื่อง" หรือให้ข้อมูลที่ไม่มีอยู่จริงด้วยความมั่นใจ (เรียกว่า Hallucination) ดังนั้น ควรทำการตรวจสอบซ้ำ (Double-check) กับแหล่งข้อมูลอ้างอิงหลักที่เชื่อถือได้เสมอ
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-brand-card border border-gray-800">
+                        <div class="w-10 h-10 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center mb-4 text-xl">
+                            <i class="fa-solid fa-copyright"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-white mb-2">ลิขสิทธิ์และสิทธิบัตร (Copyright)</h4>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            ควรระมัดระวังในการใช้งานผลงานที่ได้รับแรงบันดาลใจจากผลงานศิลปะที่มีลิขสิทธิ์ และตรวจสอบเงื่อนไขการนำไปใช้เชิงพาณิชย์ (Commercial Use) ของโปรแกรม AI แต่ละประเภท
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Creator Profile (นายพัชธพงษ์ เชยนิ่ม SKRU) -->
+        <section id="creator-section" class="py-24 relative overflow-hidden bg-gradient-to-b from-[#0B0F19] to-[#121824] border-t border-gray-800">
+            <!-- Ambient glowing backgrounds representing SKRU colors (Red/Yellow) -->
+            <div id="ambient-skru-red" class="absolute top-1/2 left-0 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-3xl transition-all duration-700"></div>
+            <div id="ambient-skru-gold" class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-yellow-500/5 rounded-full blur-3xl transition-all duration-700"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-16">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-red-500/20 to-yellow-500/20 border border-red-500/40 text-red-400 text-sm font-semibold mb-4 tracking-wide shadow-inner">
+                        <i class="fa-solid fa-graduation-cap text-yellow-500 animate-bounce"></i> ผู้พัฒนาและผู้จัดทำนวัตกรรม
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white mb-3 tracking-tight">ข้อมูลผู้จัดทำเว็บไซต์</h2>
+                    <p class="text-gray-400 max-w-xl mx-auto text-sm sm:text-base">ผู้พัฒนาโครงการระบบช่วยเหลือและสร้างสรรค์นวัตกรรมนำทางสู่โลกปัญญาประดิษฐ์ มหาวิทยาลัยราชภัฏสงขลา</p>
+                </div>
+
+                <!-- Profile Container Design -->
+                <div class="bg-brand-card/70 backdrop-blur-xl rounded-[2.5rem] p-8 md:p-14 border border-gray-800/80 shadow-2xl transition-all duration-500 hover:border-red-500/30" id="creator-card">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                        
+                        <!-- Left Side: Interactive Profile Photo Container -->
+                        <div class="lg:col-span-5 flex flex-col items-center">
+                            <div class="relative group w-full max-w-sm">
+                                <!-- Multi-Layer Glowing Outline Background (SKRU Red-Gold Gradient) -->
+                                <div id="photo-glow" class="absolute -inset-2 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 rounded-[2rem] blur opacity-75 group-hover:opacity-100 transition duration-500 animate-pulse"></div>
+                                
+                                <div class="relative bg-[#0F172A] rounded-[1.85rem] overflow-hidden border-2 border-white/15 shadow-2xl">
+                                    <!-- Image Loading State (Spinner/Shimmer) -->
+                                    <div id="image-loader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-950/90 text-sm text-gray-400 font-mono">
+                                        <div class="w-10 h-10 border-4 border-red-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+                                        <span>กำลังเชื่อมต่อไฟล์รูปภาพ...</span>
+                                    </div>
+
+                                    <!-- Direct Reference to Google Drive Image with high-performance embed routing -->
+                                    <img id="creator-photo" 
+                                         src="https://lh3.googleusercontent.com/d/1m1gC7qGz9stsV1wVmB_eNqYkfZzhUbn9" 
+                                         alt="นายพัชธพงษ์ เชยนิ่ม SKRU" 
+                                         class="w-full h-auto object-cover max-h-[500px] group-hover:scale-105 transition-transform duration-700 opacity-0"
+                                         onload="hideImageLoader()"
+                                         onerror="handleImageLoadError()">
+                                         
+                                    <!-- Floating Active Badge -->
+                                    <div class="absolute top-4 left-4 bg-black/85 backdrop-blur-md text-white font-bold text-xs px-3.5 py-2 rounded-full border border-white/20 flex items-center gap-2">
+                                        <span class="relative flex h-2.5 w-2.5">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                                        </span>
+                                        <span>SKRU Student</span>
+                                    </div>
+                                    
+                                    <!-- Image Bottom Overlay with details -->
+                                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black via-black/80 to-transparent p-6 pt-12 text-center">
+                                        <p class="text-xs text-gray-400 uppercase tracking-widest font-bold">Songkhla Rajabhat University</p>
+                                        <p class="text-sm font-semibold text-white mt-1">วิทยาเขตหลัก (เขารูปช้าง)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Elaborate Portfolio Content & Dynamic Forms -->
+                        <div class="lg:col-span-7 space-y-8">
+                            <div class="space-y-3">
+                                <span class="bg-red-600/10 text-red-400 border border-red-500/30 text-xs px-3 py-1 rounded-md font-bold uppercase tracking-wider">คณะวิทยาศาสตร์และเทคโนโลยี</span>
+                                <h3 class="text-4xl sm:text-5xl font-black text-white tracking-wide leading-tight">นายพัชธพงษ์ เชยนิ่ม</h3>
+                                <p class="text-xl font-bold bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400 bg-clip-text text-transparent">Phattapong Cheaynim</p>
+                                <p class="text-gray-400 flex items-center gap-2.5 text-sm sm:text-base mt-2">
+                                    <i class="fa-solid fa-building-columns text-red-500 text-lg"></i> มหาวิทยาลัยราชภัฏสงขลา (Songkhla Rajabhat University)
+                                </p>
+                            </div>
+
+                            <!-- Bio quote block -->
+                            <div class="p-5 rounded-2xl bg-gray-950/60 border border-gray-800/80 leading-relaxed text-gray-300 text-sm sm:text-base">
+                                <i class="fa-solid fa-quote-left text-red-500 text-2xl mr-2"></i>
+                                สวัสดีครับ ผม <strong>นายพัชธพงษ์ เชยนิ่ม</strong> ยินดีต้อนรับเข้าสู่ระบบ <strong>AI Navigator Hub</strong> โครงการนี้พัฒนาขึ้นโดยมีเป้าหมายเพื่อเป็นสื่อกลางในการเผยแพร่ความรู้ความเข้าใจเกี่ยวกับการใช้งาน Generative AI ยุคใหม่ รวมถึงเครื่องมือช่วยเหลือสร้างคำสั่ง (Prompt Tool) เพื่อยกระดับความสามารถในการผลิตผลงานทางวิชาการและวิชาชีพของบุคลากรและนักศึกษาชาวไทย
+                            </div>
+
+                            <!-- Interactive Developer Tech Stack Block -->
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold uppercase text-gray-400 tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-simple text-yellow-500"></i> ทักษะความเชี่ยวชาญพิเศษ (Tech Stack & Capabilities)
+                                </h4>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="p-3 bg-gray-900/40 rounded-xl border border-gray-800/60">
+                                        <div class="flex justify-between text-xs font-bold text-gray-300 mb-1.5">
+                                            <span>Generative AI & Prompt Engineering</span>
+                                            <span class="text-red-400">95%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-gray-950 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-red-600 to-orange-500 rounded-full" style="width: 95%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-gray-900/40 rounded-xl border border-gray-800/60">
+                                        <div class="flex justify-between text-xs font-bold text-gray-300 mb-1.5">
+                                            <span>Frontend Dev (HTML5, JS, Tailwind)</span>
+                                            <span class="text-orange-400">90%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-gray-950 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-orange-500 to-yellow-500 rounded-full" style="width: 90%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Contact Cards -->
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-bold uppercase text-gray-400 tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-address-card text-red-500"></i> ข้อมูลการติดต่อโดยตรง (Contact Information)
+                                </h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <!-- Email Card -->
+                                    <a href="mailto:guide27hater@gmail.com" class="p-4 bg-gray-900/40 hover:bg-red-500/10 rounded-2xl border border-gray-800/80 hover:border-red-500/50 transition-all duration-300 flex items-center gap-4 group">
+                                        <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-envelope"></i>
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <p class="text-xs text-gray-400 font-semibold uppercase">ส่งอีเมลโดยตรง</p>
+                                            <p class="text-sm text-gray-200 font-bold truncate">guide27hater@gmail.com</p>
+                                        </div>
+                                    </a>
+
+                                    <!-- Phone Card -->
+                                    <a href="tel:0937135512" class="p-4 bg-gray-900/40 hover:bg-yellow-500/10 rounded-2xl border border-gray-800/80 hover:border-yellow-500/50 transition-all duration-300 flex items-center gap-4 group">
+                                        <div class="w-12 h-12 rounded-xl bg-yellow-500/10 text-yellow-400 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
+                                            <i class="fa-solid fa-phone"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-gray-400 font-semibold uppercase">เบอร์โทรศัพท์ติดต่อ</p>
+                                            <p class="text-sm text-gray-200 font-bold">093-713-5512</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Mock Message Box to Phattapong -->
+                            <div class="p-6 rounded-2xl bg-gradient-to-br from-[#1E1B4B]/30 to-brand-card/80 border border-gray-800/80 space-y-4">
+                                <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-paper-plane text-red-400"></i> ฝากข้อความด่วนถึงผู้พัฒนา (บันทึกเข้าระบบชั่วคราว)
+                                </h4>
+                                <div class="flex gap-2">
+                                    <input type="text" id="visitor-msg" placeholder="พิมพ์ข้อความของคุณที่นี่..." class="flex-grow bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-gray-300 focus:outline-none focus:border-red-500 transition-colors">
+                                    <button onclick="sendDeveloperMessage()" class="px-5 py-2.5 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-red-900/20 shrink-0">
+                                        ส่งข้อความ
+                                    </button>
+                                </div>
+                                <div id="msg-feedback" class="text-xs text-emerald-400 hidden flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check"></i> ข้อความถูกบันทึกใน Local Storage ของคุณเรียบร้อยแล้ว!
+                                </div>
+                            </div>
+
+                            <!-- Contact Badges -->
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <a href="mailto:phattapong.ch@skru.ac.th" class="px-5 py-3 rounded-xl bg-gray-900 border border-gray-800 hover:border-red-500/50 hover:bg-red-500/10 text-xs sm:text-sm text-gray-300 hover:text-white transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-building-columns text-red-500"></i> อีเมลสถาบัน: phattapong.ch@skru.ac.th
+                                </a>
+                                <a href="https://www.skru.ac.th" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-gray-900 border border-gray-800 hover:border-yellow-500/50 hover:bg-yellow-500/10 text-xs sm:text-sm text-gray-300 hover:text-white transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-globe text-yellow-500"></i> เว็บไซต์อย่างเป็นทางการ SKRU
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-950 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <!-- Footer logo -->
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <span class="font-bold text-gray-200">AI Navigator</span>
+                </div>
+                <!-- Links -->
+                <div class="flex flex-wrap gap-6 text-sm text-gray-400 justify-center">
+                    <a href="#home" class="hover:text-white transition-colors">หน้าแรก</a>
+                    <a href="#ai-categories" class="hover:text-white transition-colors">ประเภท AI</a>
+                    <a href="#prompt-engineering" class="hover:text-white transition-colors"> Prompt Engineering</a>
+                    <a href="#interactive-tool" class="hover:text-white transition-colors">Prompt Builder</a>
+                    <a href="#creator-section" class="hover:text-white transition-colors">ผู้จัดทำ (SKRU)</a>
+                </div>
+                <div class="text-sm text-gray-500 text-center md:text-right">
+                    © 2026 AI Navigator. พัฒนาโดย นายพัชธพงษ์ เชยนิ่ม คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Detail Modals -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-[#161F30] border border-gray-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl">
+            <!-- Modal Close Button -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl p-2 rounded-lg hover:bg-gray-800/80 transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Modal Header Content Dynamic -->
+            <div id="modal-header-container" class="flex items-center gap-3 mb-6">
+                <!-- Will dynamic populate -->
+            </div>
+
+            <!-- Modal Content Dynamic -->
+            <div id="modal-body-content" class="text-gray-300 space-y-6">
+                <!-- Will dynamic populate -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="mt-8 pt-4 border-t border-gray-800 flex justify-end">
+                <button onclick="closeModal()" class="px-6 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-semibold transition-colors">
+                    ปิดหน้าต่างนี้
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripting for Interactions -->
+    <script>
+        // Toggle Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking any link inside it
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Toggle SKRU Theme Dynamically
+        let isSKRUTheme = false;
+        function toggleSKRUTheme() {
+            const body = document.getElementById('main-body');
+            const themeBtn = document.getElementById('theme-btn');
+            const navLogo = document.getElementById('nav-logo');
+            const heroGradientText = document.getElementById('hero-gradient-text');
+            const heroPrimaryBtn = document.getElementById('hero-primary-btn');
+            const creatorCard = document.getElementById('creator-card');
+            
+            isSKRUTheme = !isSKRUTheme;
+            
+            if (isSKRUTheme) {
+                // Apply SKRU Color Accents (Red-Gold Theme)
+                themeBtn.innerHTML = `<i class="fa-solid fa-brush"></i> ปิดใช้งานธีม SKRU`;
+                themeBtn.classList.replace('bg-red-600', 'bg-yellow-500');
+                themeBtn.classList.replace('hover:bg-red-500', 'hover:bg-yellow-400');
+                
+                navLogo.classList.replace('from-blue-600', 'from-red-600');
+                navLogo.classList.replace('to-purple-600', 'to-yellow-500');
+                
+                heroGradientText.classList.replace('from-blue-400', 'from-red-500');
+                heroGradientText.classList.replace('to-purple-400', 'to-yellow-400');
+                
+                heroPrimaryBtn.classList.replace('bg-blue-600', 'bg-red-600');
+                heroPrimaryBtn.classList.replace('hover:bg-blue-700', 'hover:bg-red-700');
+                
+                creatorCard.classList.add('border-red-500', 'shadow-red-950/20');
+                
+                // Change Stats text color
+                document.getElementById('stat-1').classList.replace('text-blue-400', 'text-red-500');
+                document.getElementById('stat-2').classList.replace('text-purple-400', 'text-yellow-500');
+                document.getElementById('stat-3').classList.replace('text-emerald-400', 'text-red-500');
+                document.getElementById('stat-4').classList.replace('text-yellow-400', 'text-yellow-500');
+            } else {
+                // Restore Default AI Neon Blue-Purple-Emerald Theme
+                themeBtn.innerHTML = `<i class="fa-solid fa-brush"></i> เปิดใช้งานธีม SKRU สีแดง-เหลืองทอง`;
+                themeBtn.classList.replace('bg-yellow-500', 'bg-red-600');
+                themeBtn.classList.replace('hover:bg-yellow-400', 'hover:bg-red-500');
+                
+                navLogo.classList.replace('from-red-600', 'from-blue-600');
+                navLogo.classList.replace('to-yellow-500', 'to-purple-600');
+                
+                heroGradientText.classList.replace('from-red-500', 'from-blue-400');
+                heroGradientText.classList.replace('to-yellow-400', 'to-purple-400');
+                
+                heroPrimaryBtn.classList.replace('bg-red-600', 'bg-blue-600');
+                heroPrimaryBtn.classList.replace('hover:bg-red-700', 'hover:bg-blue-700');
+                
+                creatorCard.classList.remove('border-red-500', 'shadow-red-950/20');
+                
+                // Change Stats text color back
+                document.getElementById('stat-1').classList.add('text-blue-400');
+                document.getElementById('stat-2').classList.add('text-purple-400');
+                document.getElementById('stat-3').classList.add('text-emerald-400');
+                document.getElementById('stat-4').classList.add('text-yellow-400');
+            }
+        }
+
+        // Image loading utilities for Google Drive image CDN integration
+        function hideImageLoader() {
+            const loader = document.getElementById('image-loader');
+            const img = document.getElementById('creator-photo');
+            loader.classList.add('opacity-0', 'pointer-events-none');
+            img.classList.remove('opacity-0');
+            img.classList.add('opacity-100');
+        }
+
+        function handleImageLoadError() {
+            console.warn("Primary Google Drive link triggered fallback routine");
+            const img = document.getElementById('creator-photo');
+            
+            // If primary direct-view bypass fails, fall back to default Google Drive embed structure
+            if (!img.src.includes('drive.google.com/uc')) {
+                img.src = "https://drive.google.com/uc?export=view&id=1m1gC7qGz9stsV1wVmB_eNqYkfZzhUbn9";
+            } else {
+                // Secondary local file fallback chain for the HEIC files uploaded
+                img.src = "IMG_8087_4.HEIC";
+                img.addEventListener('error', () => {
+                    img.src = "IMG_8087_3.HEIC";
+                    img.addEventListener('error', () => {
+                        img.src = "IMG_8087_2.HEIC";
+                        img.addEventListener('error', () => {
+                            img.src = "IMG_8087.HEIC";
+                            img.addEventListener('error', () => {
+                                // Default stylish placeholder if all fails
+                                img.src = "https://placehold.co/400x533/161f30/ffffff?text=Phattapong+Cheaynim";
+                                hideImageLoader();
+                            });
+                        });
+                    });
+                });
+            }
+        }
+
+        // Interactive mock messaging logs saving to localStorage
+        function sendDeveloperMessage() {
+            const input = document.getElementById('visitor-msg');
+            const feedback = document.getElementById('msg-feedback');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            // Fetch existing messages or create new list
+            const messages = JSON.parse(localStorage.getItem('phattapong_skru_messages') || '[]');
+            messages.push({
+                timestamp: new Date().toISOString(),
+                text: text
+            });
+            localStorage.setItem('phattapong_skru_messages', JSON.stringify(messages));
+            
+            // Display Feedback
+            input.value = '';
+            feedback.classList.remove('hidden');
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Interactive Prompt Builder logic
+        function generatePrompt() {
+            const role = document.getElementById('builder-role').value;
+            const task = document.getElementById('builder-task').value.trim();
+            const format = document.getElementById('builder-format').value;
+            const tone = document.getElementById('builder-tone').value;
+            const resultArea = document.getElementById('prompt-result-area');
+
+            if (!task) {
+                resultArea.value = "กรุณากรอกข้อมูลเป้าหมายหรือภารกิจของคุณในข้อ 2 เพื่อเริ่มเจนควิกพร้อมต์...";
+                return;
+            }
+
+            const craftedPrompt = `บทบาทหน้าที่ของคุณ:
+คุณคือ ${role}
+
+คำสั่งงานและภารกิจที่ต้องทำ:
+ให้ช่วยดำเนินงานตามหัวข้อต่อไปนี้อย่างละเอียดถี่ถ้วน: "${task}"
+
+รูปแบบของคำตอบที่จะส่งมอบ (Format):
+กรุณาจัดทำผลลัพธ์โดย ${format}
+
+ลักษณะของน้ำเสียงและสไตล์ในการเขียน (Tone):
+เขียนและอธิบายในโทนที่ ${tone} และพยายามหลีกเลี่ยงการใช้ศัพท์ซ้ำซ้อนเพื่อให้ผู้อ่านเข้าถึงบทสนทนานี้ได้อย่างคล่องตัว`;
+
+            resultArea.value = craftedPrompt;
+        }
+
+        // Copy Text via non-navigator API for safety in frames
+        function copyPromptText() {
+            const resultArea = document.getElementById('prompt-result-area');
+            const toast = document.getElementById('copy-toast');
+            
+            if (!resultArea.value || resultArea.value.startsWith("กรุณากรอกข้อมูล")) {
+                return;
+            }
+
+            resultArea.select();
+            resultArea.setSelectionRange(0, 99999); // For mobile devices
+
+            try {
+                document.execCommand('copy');
+                // Show custom elegant toast
+                toast.classList.remove('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'pointer-events-none');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+            }
+        }
+
+        // Modal Content Data
+        const modalData = {
+            'text-ai': {
+                icon: '<i class="fa-solid fa-file-lines text-blue-400 text-3xl"></i>',
+                title: 'Text AI (เขียนบทความ & สรุปข้อมูล)',
+                desc: `
+                    <p class="text-sm text-gray-400">Text AI เช่น ChatGPT, Claude และ Gemini เข้ามาช่วยยกระดับการเขียนและการสืบค้นข้อมูลอย่างยืดหยุ่น</p>
+                    <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 space-y-3">
+                        <h5 class="text-white font-semibold text-sm">💡 วิธีใช้ประโยชน์สูงสุด:</h5>
+                        <ul class="list-disc pl-5 text-sm text-gray-300 space-y-2">
+                            <li><strong>งานสรุปบทความยาว:</strong> แปะลิงก์หรือข้อความที่ต้องการย่อ แล้วสั่ง "สรุปข้อความนี้ออกเป็น 3 ประเด็นหลักสั้นๆ"</li>
+                            <li><strong>การระดมสมอง (Brainstorming):</strong> สั่งให้ AI คิดหัวข้อคอนเทนต์ หรือไอเดียกิจกรรมทางการตลาด 10 ข้อ</li>
+                            <li><strong>การแปลภาษาและขัดเกลาคำ:</strong> ส่งเนื้อความภาษาอังกฤษให้เกลาเป็นสไตล์ทางการ (Academic) หรือเชิงธุรกิจที่น่าเชื่อถือ</li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-600/10 p-4 rounded-xl border border-blue-500/20 text-xs text-blue-400">
+                        <strong>แนะนำเพิ่มเติม:</strong> ปัจจุบัน Claude เด่นมากในการวิเคราะห์ข้อมูลลอจิกซับซ้อนและการเขียนเชิงวรรณกรรม ส่วน Gemini ยอดเยี่ยมสำหรับการต่อเน็ตดึงข้อมูลล่าสุด ณ วินาทีนั้น
+                    </div>
+                `
+            },
+            'image-ai': {
+                icon: '<i class="fa-regular fa-image text-purple-400 text-3xl"></i>',
+                title: 'Image AI (สร้างสรรค์รูปภาพ)',
+                desc: `
+                    <p class="text-sm text-gray-400">การสร้างภาพด้วย AI ช่วยประหยัดเวลาและค่าใช้จ่ายของนักออกแบบและสตาร์ทอัพเป็นอย่างมาก</p>
+                    <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 space-y-3">
+                        <h5 class="text-white font-semibold text-sm">💡 วิธีใช้ประโยชน์สูงสุด:</h5>
+                        <ul class="list-disc pl-5 text-sm text-gray-300 space-y-2">
+                            <li><strong>สร้าง Moodboard:</strong> ใช้ในการเสนอทิศทางศิลปะ (Art Direction) ให้คนในทีมเห็นพ้องต้องกันก่อนลงมือผลิตงานจริง</li>
+                            <li><strong>ระบุสไตล์ของกล้อง:</strong> หากต้องการภาพเหมือนจริง ให้ระบุเลนส์ (เช่น 85mm f/1.8 lens) แสงสว่างสไตล์ (Cinematic lighting) และอารมณ์ของรูป</li>
+                            <li><strong>แชร์ไอเดียโลโก้ / แพ็กเกจ:</strong> สั่งภาพ Mockup เพื่อนำไปเสนอลูกค้าอย่างรวดเร็ว</li>
+                        </ul>
+                    </div>
+                    <div class="bg-purple-600/10 p-4 rounded-xl border border-purple-500/20 text-xs text-purple-400">
+                        <strong>แนะนำเพิ่มเติม:</strong> การใช้งาน Midjourney ควรกำหนดอัตราส่วนหน้าจอ เช่น "--ar 16:9" ท้ายประโยคคำสั่ง เพื่อกำหนดสเกลรูปภาพตามที่ต้องการใช้จริง
+                    </div>
+                `
+            },
+            'code-ai': {
+                icon: '<i class="fa-solid fa-code text-emerald-400 text-3xl"></i>',
+                title: 'Code AI (พัฒนาโปรแกรมมิ่ง)',
+                desc: `
+                    <p class="text-sm text-gray-400">ลดเวลาการนั่งไล่โค้ดทีละบรรทัด เพิ่มอัตราการผลิตงานโปรแกรมได้อย่างมีประสิทธิภาพมหาศาล</p>
+                    <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 space-y-3">
+                        <h5 class="text-white font-semibold text-sm">💡 วิธีใช้ประโยชน์สูงสุด:</h5>
+                        <ul class="list-disc pl-5 text-sm text-gray-300 space-y-2">
+                            <li><strong>แก้ไขและหาบั๊ก:</strong> เมื่อระบบขึ้น Error แดง ให้คัดลอกรายละเอียดบั๊กโยนให้ AI ตรวจสอบและให้แนะนำตัวอย่างวิธีแก้ไขที่ถูกต้อง</li>
+                            <li><strong>อธิบายโค้ดที่ไม่คุ้นเคย:</strong> ช่วยปรับตัวเมื่อย้ายสายงานด้วยการให้ AI อธิบายโค้ดทีละส่วนว่าทำหน้าที่อะไร</li>
+                            <li><strong>เจนฟังก์ชันเสริมด่วน:</strong> ลดการนั่งพิมพ์ซ้ำๆ ด้วยการขอโค้ดฟังก์ชันสั้นๆ เช่น ตรวจสอบความถูกต้องของอีเมล (Email regex validate)</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-600/10 p-4 rounded-xl border border-emerald-500/20 text-xs text-emerald-400">
+                        <strong>แนะนำเพิ่มเติม:</strong> ถึงแม้ AI จะโค้ดเก่ง แต่เราก็ยังจำเป็นต้องรู้พื้นฐานและทำความเข้าใจเรื่องความปลอดภัยของโค้ด เนื่องจากโค้ดที่ระบบสร้างให้อาจต้องนำมาปรับแต่งเรื่อง Performance เสมอ
+                    </div>
+                `
+            },
+            'video-ai': {
+                icon: '<i class="fa-solid fa-video text-yellow-400 text-3xl"></i>',
+                title: 'Video & Audio AI (มีเดียและเพลง)',
+                desc: `
+                    <p class="text-sm text-gray-400">ช่วยเปลี่ยนไอเดียจินตนาการของคุณให้ออกมาในรูปวิดีโอและซาวด์ประกอบแบบจัดเต็ม</p>
+                    <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 space-y-3">
+                        <h5 class="text-white font-semibold text-sm">💡 วิธีใช้ประโยชน์สูงสุด:</h5>
+                        <ul class="list-disc pl-5 text-sm text-gray-300 space-y-2">
+                            <li><strong>สร้างซาวด์ประกอบส่วนตัว:</strong> ใช้เครื่องมือแต่งเพลงป้อนแนวเพลง เช่น "Lo-fi synthwave beat for background focus" เพื่อได้เพลงไม่ติดลิขสิทธิ์</li>
+                            <li><strong>พากย์เสียงสไลด์งาน:</strong> ใช้แปลงสคริปต์ข้อความให้ออกมาเป็นเสียงบรรยายที่ฟังนุ่มนวลเป็นธรรมชาติ</li>
+                            <li><strong>ตัดวิดีโอสั้นอัจฉริยะ:</strong> ให้ AI ค้นหาไฮไลต์จากไลฟ์สตรีมขนาดยาว แล้วจัดแจงครอบเฟรมพร้อมแถมแคปชันประกอบคลิปให้ฟรี</li>
+                        </ul>
+                    </div>
+                    <div class="bg-yellow-600/10 p-4 rounded-xl border border-yellow-500/20 text-xs text-yellow-400">
+                        <strong>แนะนำเพิ่มเติม:</strong> ในปัจจุบัน เครื่องมืออย่าง Suno และ Runway ช่วยให้ธุรกิจผู้ผลิตคอนเทนต์ขนาดเล็กก้าวข้ามขีดจำกัดของการตัดต่อวิดีโอและทำดนตรีดั้งเดิมได้อย่างก้าวกระโดด
+                    </div>
+                `
+            }
+        };
+
+        // Modal triggers
+        function openModal(category) {
+            const data = modalData[category];
+            if (!data) return;
+
+            const headerContainer = document.getElementById('modal-header-container');
+            const bodyContent = document.getElementById('modal-body-content');
+            const modal = document.getElementById('detail-modal');
+
+            headerContainer.innerHTML = `
+                <div class="w-12 h-12 rounded-2xl bg-gray-950/50 flex items-center justify-center">
+                    ${data.icon}
+                </div>
+                <h3 class="text-2xl font-bold text-white">${data.title}</h3>
+            `;
+            bodyContent.innerHTML = data.desc;
+
+            // Show Modal with Fade-In effect
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // block page scroll
+        }
+
+        // Close modal function
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; // allow page scroll
+        }
+
+        // Close modal when clicking outside content box
+        window.onclick = function(event) {
+            const modal = document.getElementById('detail-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Init prompt builder text
+        window.onload = function() {
+            generatePrompt();
+        }
+    </script>
+</body>
+</html>
